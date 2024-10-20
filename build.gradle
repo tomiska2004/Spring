@@ -1,3 +1,15 @@
 /*
  * Kiinduló gradle file
  */
+plugins {
+    id 'java'
+    id 'application'
+}
+
+application {
+    mainClass = 'edu.bbte.idde.snim2308.Main'
+}
+
+repositories {
+    mavenCentral()
+}
