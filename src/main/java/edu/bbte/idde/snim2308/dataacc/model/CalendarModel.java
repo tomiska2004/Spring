@@ -1,20 +1,27 @@
-package edu.bbte.idde.snim2308.model;
+package edu.bbte.idde.snim2308.dataacc.model;
 
 import java.time.LocalDateTime;
-public class Event implements EventInterface {
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class CalendarModel extends BaseEntity {
+    private static final AtomicInteger idGenerator = new AtomicInteger(0);
+    private final Long id;
     private String title;
     private String location;
     private LocalDateTime time;
     private boolean isOnline;
     private Integer maxParticipants;
 
-    public Event(String title, String location, LocalDateTime time, boolean isOnline, Integer maxParticipants) {
+    public CalendarModel(String title, String location, LocalDateTime time, boolean isOnline, Integer maxParticipants) {
+        this.id = (long) idGenerator.incrementAndGet();
         this.title = title;
         this.location = location;
         this.time = time;
         this.isOnline = isOnline;
         this.maxParticipants = maxParticipants;
     }
+
+    public Long getId() { return  id; }
 
     public String getTitle() {
         return title;
@@ -59,7 +66,8 @@ public class Event implements EventInterface {
     @Override
     public String toString() {
         return "Event{" +
-                "title='" + title + '\'' +
+                "id=" + id +
+                ", title='" + title + '\'' +
                 ", location='" + location + '\'' +
                 ", time=" + time +
                 ", isOnline=" + isOnline +

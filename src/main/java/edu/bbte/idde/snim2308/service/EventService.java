@@ -1,49 +1,96 @@
 package edu.bbte.idde.snim2308.service;
 
+import edu.bbte.idde.snim2308.dataacc.InMemoryEventDAO;
+import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 
-import edu.bbte.idde.snim2308.model.Event;
-
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-public class EventService implements EventServiceInterface{
-    private final List<Event> events;
-    private String title, location;
-    private boolean isOnline;
-    public EventService() {
-        this.events = new ArrayList<>();
+public class EventService implements EventServiceInterface {
+    private final InMemoryEventDAO eventDAO;
+
+    public EventService(InMemoryEventDAO eventDAO) {
+        this.eventDAO = eventDAO;
     }
 
-    public void addEvent(String title,String location,boolean isOnline){
-        LocalDateTime currentDateTime = LocalDateTime.now();
-        Event event=new Event(title,location,currentDateTime,isOnline,200);
-        events.add(event);
-    }
-    public Optional<Event> getEventByTitle(String title) throws EventNotFoundException {
-        Optional<Event> event = events.stream()
-                .filter(e -> e.getTitle().equalsIgnoreCase(title))
-                .findFirst();
+    public void addEvent(CalendarModel Event){
+        validateTitle(Event.getTitle());
+        validateLocation(Event.getLocation());
+        validateTime(Event.getTime());
+        validateMaxParticipants(Event.getMaxParticipants());
 
-        if (event.isEmpty()) {
-            throw new EventNotFoundException("Esemény nem található a megadott címmel: " + title);
+        CalendarModel event = new CalendarModel(Event.getTitle(), Event.getLocation(), Event.getTime(), Event.isOnline(), Event.getMaxParticipants());
+        eventDAO.addEvent(event);
+    }
+
+    public List<CalendarModel> getAllEvents() {
+        return eventDAO.getAllEvents();
+    }
+
+    public CalendarModel getEventById(Long id) throws EventNotFoundException {
+        validateId(id);
+
+        return eventDAO.getEventById(id).orElseThrow(() -> new EventNotFoundException("Esemény nem található ezzel az ID-val: " + id));
+    }
+
+    public void deleteEventById(Long id) throws EventNotFoundException {
+        validateId(id);
+
+        eventDAO.deleteEventById(id);
+    }
+
+    public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException {
+        validateEvent(updatedEvent);
+
+        eventDAO.updateEvent(updatedEvent,id);
+    }
+
+    public CalendarModel getEventByTitle(String title) throws EventNotFoundException {
+        validateTitle(title);
+
+        return eventDAO.getEventByTitle(title).orElseThrow(() -> new EventNotFoundException("Esemény nem található ezzel a címmel: " + title));
+    }
+
+
+    private void validateTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException("Az esemény címe nem lehet üres.");
         }
-
-        return event;
     }
 
-    public void deleteEventByTitle(String title) throws EventNotFoundException {
-        Optional<Event> eventToDelete = getEventByTitle(title);
-        if (eventToDelete.isPresent()) {
-            events.remove(eventToDelete.get());
-        } else {
-            throw new EventNotFoundException("Nem található esemény ezzel a címmel: " + title);
+    private void validateLocation(String location) {
+        if (location == null || location.trim().isEmpty()) {
+            throw new IllegalArgumentException("Az esemény helyszíne nem lehet üres.");
         }
     }
 
-    public List<Event> getAllEvents() {
-        return events;
+    private void validateTime(LocalDateTime time) {
+        if (time == null || time.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Az esemény időpontja nem lehet múltbeli.");
+        }
     }
+
+    private void validateMaxParticipants(Integer maxParticipants) {
+        if (maxParticipants == null || maxParticipants <= 0) {
+            throw new IllegalArgumentException("A résztvevők száma pozitív egész szám kell legyen.");
+        }
+    }
+
+    private void validateId(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Az ID pozitív egész szám kell legyen.");
+        }
+    }
+
+    private void validateEvent(CalendarModel event) {
+        if (event == null) {
+            throw new IllegalArgumentException("Az esemény nem lehet null.");
+        }
+        validateTitle(event.getTitle());
+        validateLocation(event.getLocation());
+        validateTime(event.getTime());
+        validateMaxParticipants(event.getMaxParticipants());
+    }
+
 }
