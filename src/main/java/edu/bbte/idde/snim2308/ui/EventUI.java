@@ -7,7 +7,6 @@ import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.sql.Date;
 import java.time.LocalDateTime;
 
 public class EventUI {
