@@ -1,66 +1,94 @@
+
 package edu.bbte.idde.snim2308.service;
 
-import edu.bbte.idde.snim2308.dataacc.InMemoryEventDAO;
+import edu.bbte.idde.snim2308.dataacc.EventDAO;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class EventService implements EventServiceInterface {
-    private final InMemoryEventDAO eventDAO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-    public EventService(InMemoryEventDAO eventDAO) {
+public class EventService implements EventServiceInterface {
+    private static final Logger logger = LoggerFactory.getLogger(EventService.class);
+    private final EventDAO eventDAO;
+
+    public EventService(EventDAO eventDAO) {
         this.eventDAO = eventDAO;
     }
 
-    public void addEvent(CalendarModel Event){
-        validateTitle(Event.getTitle());
-        validateLocation(Event.getLocation());
-        validateTime(Event.getTime());
-        validateMaxParticipants(Event.getMaxParticipants());
-
-        CalendarModel event = new CalendarModel(Event.getTitle(), Event.getLocation(), Event.getTime(), Event.isOnline(), Event.getMaxParticipants());
-        eventDAO.addEvent(event);
+    @Override
+    public void addEvent(CalendarModel event) {
+        validateTitle(event.getTitle());
+        validateLocation(event.getLocation());
+        validateTime(event.getTime());
+        validateMaxParticipants(event.getMaxParticipants());
+        CalendarModel events = new CalendarModel(event.getTitle(), event.getLocation(),
+                event.getTime(), event.online(), event.getMaxParticipants());
+        logger.debug("Trying to add event: {}", event);
+        eventDAO.addEvent(events);
+        logger.info("Event added successfully: {}", event);
     }
 
+    @Override
     public List<CalendarModel> getAllEvents() {
-        return eventDAO.getAllEvents();
+        logger.debug("Fetching all events");
+        List<CalendarModel> events = eventDAO.getAllEvents();
+        logger.info("Fetched {} events", events.size());
+        return events;
     }
 
-    public CalendarModel getEventById(Long id) throws EventNotFoundException {
+    @Override
+    public void deleteEventById(Long id) throws EventNotFoundException, IllegalArgumentException {
         validateId(id);
-
-        return eventDAO.getEventById(id).orElseThrow(() -> new EventNotFoundException("Esemény nem található ezzel az ID-val: " + id));
+        logger.debug("Attempting to delete event with ID: {}", id);
+        try {
+            eventDAO.deleteEventById(id);
+            logger.info("Event with ID {} deleted successfully", id);
+        } catch (EventNotFoundException e) {
+            logger.warn("Event with ID {} not found", id);
+            throw e;
+        }
     }
 
-    public void deleteEventById(Long id) throws EventNotFoundException {
-        validateId(id);
+    @Override
+    public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException,
+            IllegalArgumentException {
+        logger.debug("Attempting to update event with ID {}: {}", id, updatedEvent);
 
-        eventDAO.deleteEventById(id);
+        try {
+            validateEvent(updatedEvent);
+            eventDAO.updateEvent(updatedEvent, id);
+            logger.info("Event with ID {} successfully updated: {}", id, updatedEvent);
+        } catch (IllegalArgumentException e) {
+            logger.warn("Validation failed for event with ID {}: {}", id, e.getMessage());
+            throw e;
+        } catch (EventNotFoundException e) {
+            logger.warn("Event with ID {} not found, cannot update.", id);
+            throw e;
+        }
     }
 
-    public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException {
-        validateEvent(updatedEvent);
-
-        eventDAO.updateEvent(updatedEvent,id);
-    }
-
-    public CalendarModel getEventByTitle(String title) throws EventNotFoundException {
+    @Override
+    public CalendarModel getEventByTitle(String title) throws EventNotFoundException, IllegalArgumentException {
         validateTitle(title);
-
-        return eventDAO.getEventByTitle(title).orElseThrow(() -> new EventNotFoundException("Esemény nem található ezzel a címmel: " + title));
+        logger.debug("Searching for event with title: {}", title);
+        CalendarModel event = eventDAO.getEventByTitle(title)
+                .orElseThrow(() -> new EventNotFoundException("No event found with title: " + title));
+        logger.info("Event found: {}", event);
+        return event;
     }
-
 
     private void validateTitle(String title) {
-        if (title == null || title.trim().isEmpty()) {
+        if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Az esemény címe nem lehet üres.");
         }
     }
 
     private void validateLocation(String location) {
-        if (location == null || location.trim().isEmpty()) {
+        if (location == null || location.isBlank()) {
             throw new IllegalArgumentException("Az esemény helyszíne nem lehet üres.");
         }
     }
@@ -92,5 +120,4 @@ public class EventService implements EventServiceInterface {
         validateTime(event.getTime());
         validateMaxParticipants(event.getMaxParticipants());
     }
-
 }

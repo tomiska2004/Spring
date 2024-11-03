@@ -6,6 +6,7 @@ plugins {
     id 'application'
 }
 
+
 application {
     mainClass = 'edu.bbte.idde.snim2308.Main'
 }
@@ -13,8 +14,17 @@ application {
 repositories {
     mavenCentral()
 }
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
 dependencies {
     implementation 'org.slf4j:slf4j-api:2.0.0'
-    runtimeOnly 'mysql:mysql-connector-java:8.0.26'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.4.12'
+    runtimeOnly('com.microsoft.sqlserver:mssql-jdbc:10.2.0.jre8')
     implementation 'com.zaxxer:HikariCP:5.0.1'
 }
+apply from: 'lint.gradle'

@@ -8,47 +8,79 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class InMemoryEventDAO implements EventDAO {
 
     private final List<CalendarModel> events = new ArrayList<>();
+    private static final Logger logger = LoggerFactory.getLogger(InMemoryEventDAO.class);
 
     @Override
     public void addEvent(CalendarModel event) {
+        logger.debug("Adding new event: {}", event);
         events.add(event);
+        logger.info("Event added with ID: {}", event.getId());
     }
 
     @Override
     public Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException {
-        return events.stream()
-                .filter(event -> Objects.equals(event.getId(), id))
+        logger.debug("Fetching event with ID: {}", id);
+        Optional<CalendarModel> event = events.stream()
+                .filter(e -> Objects.equals(e.getId(), id))
                 .findFirst();
+
+        if (event.isPresent()) {
+            logger.info("Event found with ID: {}", id);
+            return event;
+        } else {
+            logger.warn("Event not found with ID: {}", id);
+            throw new EventNotFoundException("Event not found with ID: " + id);
+        }
     }
 
     @Override
     public Optional<CalendarModel> getEventByTitle(String title) throws EventNotFoundException {
-        return events.stream()
-                .filter(event -> event.getTitle().equalsIgnoreCase(title))
+        logger.debug("Fetching event with title: {}", title);
+        Optional<CalendarModel> event = events.stream()
+                .filter(e -> e.getTitle().equalsIgnoreCase(title))
                 .findFirst();
+
+        if (event.isPresent()) {
+            logger.info("Event found with title: {}", title);
+            return event;
+        } else {
+            logger.warn("Event not found with title: {}", title);
+            throw new EventNotFoundException("Event not found with title: " + title);
+        }
     }
 
     @Override
     public void deleteEventById(Long id) throws EventNotFoundException {
+        logger.debug("Deleting event with ID: {}", id);
         Optional<CalendarModel> eventToDelete = getEventById(id);
+
         if (eventToDelete.isPresent()) {
             events.remove(eventToDelete.get());
+            logger.info("Event with ID: {} successfully deleted", id);
         } else {
-            throw new EventNotFoundException("Nem található esemény ezzel az ID-val: " + id);
+            logger.warn("Attempted to delete non-existent event with ID: {}", id);
+            throw new EventNotFoundException("Event not found with ID: " + id);
         }
     }
 
     @Override
     public List<CalendarModel> getAllEvents() {
+        logger.debug("Retrieving all events");
+        logger.info("Retrieved {} events", events.size());
         return new ArrayList<>(events);
     }
 
     @Override
     public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException {
+        logger.debug("Updating event with ID: {}", id);
         deleteEventById(id);
         addEvent(updatedEvent);
+        logger.info("Event with ID: {} successfully updated", id);
     }
 }

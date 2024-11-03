@@ -6,11 +6,13 @@ import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 import java.util.List;
 
 public interface EventServiceInterface {
-    void addEvent(CalendarModel Event);
+    void addEvent(CalendarModel event)throws IllegalArgumentException;
 
-    void deleteEventById(Long id) throws EventNotFoundException;
+    void deleteEventById(Long id) throws EventNotFoundException, IllegalArgumentException;
 
     List<CalendarModel> getAllEvents();
-    CalendarModel getEventByTitle(String title) throws EventNotFoundException;
-    void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException;
+
+    CalendarModel getEventByTitle(String title) throws EventNotFoundException, IllegalArgumentException;
+
+    void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException, IllegalArgumentException;
 }

@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class CalendarModel extends BaseEntity {
     private static final AtomicInteger idGenerator = new AtomicInteger(0);
-    private final Long id;
+    private Long id;
     private String title;
     private String location;
     private LocalDateTime time;
@@ -13,6 +13,7 @@ public class CalendarModel extends BaseEntity {
     private Integer maxParticipants;
 
     public CalendarModel(String title, String location, LocalDateTime time, boolean isOnline, Integer maxParticipants) {
+        super();
         this.id = (long) idGenerator.incrementAndGet();
         this.title = title;
         this.location = location;
@@ -21,7 +22,21 @@ public class CalendarModel extends BaseEntity {
         this.maxParticipants = maxParticipants;
     }
 
-    public Long getId() { return  id; }
+    public CalendarModel(Long id, String title,
+                         String location, LocalDateTime time, boolean isOnline, Integer maxParticipants) {
+        this(title, location, time, isOnline, maxParticipants);
+        this.id = id;
+    }
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getTitle() {
         return title;
@@ -47,7 +62,7 @@ public class CalendarModel extends BaseEntity {
         this.time = time;
     }
 
-    public boolean isOnline() {
+    public boolean online() {
         return isOnline;
     }
 
@@ -65,13 +80,13 @@ public class CalendarModel extends BaseEntity {
 
     @Override
     public String toString() {
-        return "Event{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", location='" + location + '\'' +
-                ", time=" + time +
-                ", isOnline=" + isOnline +
-                ", maxParticipants=" + maxParticipants +
-                '}';
+        return "Event{"
+                + "id=" + id
+                + ", title='" + title + '\''
+                + ", location='" + location + '\''
+                + ", time=" + time
+                + ", isOnline=" + isOnline
+                + ", maxParticipants=" + maxParticipants
+                + '}';
     }
 }
