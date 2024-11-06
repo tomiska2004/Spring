@@ -1,6 +1,7 @@
 
 package edu.bbte.idde.snim2308.ui;
 
+import edu.bbte.idde.snim2308.dataacc.exception.DataAccessException;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 import edu.bbte.idde.snim2308.service.EventService;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
@@ -45,7 +46,13 @@ public class EventUI {
         JButton addButton = new JButton("Esemény hozzáadása");
         addButton.addActionListener(e -> addEventAction());
         JButton listButton = new JButton("Események listázása");
-        listButton.addActionListener(e -> listEventsAction());
+        listButton.addActionListener(e -> {
+            try {
+                listEventsAction();
+            } catch (DataAccessException ex) {
+                throw new UIException("Failed to list events", ex);
+            }
+        });
         JButton searchButton = new JButton("Esemény keresése");
         searchButton.addActionListener(e -> searchEventAction());
         JButton deleteButton = new JButton("Esemény törlése");
@@ -85,13 +92,15 @@ public class EventUI {
             } catch (IllegalArgumentException e) {
                 JOptionPane.showMessageDialog(frame, "Hibás bemenet");
                 logger.error("Error adding event", e);
+            } catch (DataAccessException e) {
+                throw new UIException("Failed to add event", e);
             }
 
             JOptionPane.showMessageDialog(frame, "Esemény hozzáadva!");
         }
     }
 
-    private void listEventsAction() {
+    private void listEventsAction() throws DataAccessException {
         StringBuilder eventsList = new StringBuilder("Események:\n");
         eventService.getAllEvents().forEach(event -> {
             eventsList.append(event);
@@ -111,6 +120,8 @@ public class EventUI {
             } catch (EventNotFoundException ex) {
                 JOptionPane.showMessageDialog(null, "Nem található esemény ezzel a címmel.");
                 logger.warn("Event not found with title: {}", title);
+            } catch (DataAccessException e) {
+                throw new UIException("Failed to search event by title", e);
             }
         } else {
             JOptionPane.showMessageDialog(null, "Az esemény címe nem lehet üres.");

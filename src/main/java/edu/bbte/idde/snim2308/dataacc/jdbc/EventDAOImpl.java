@@ -2,6 +2,7 @@
 package edu.bbte.idde.snim2308.dataacc.jdbc;
 
 import edu.bbte.idde.snim2308.dataacc.EventDAO;
+import edu.bbte.idde.snim2308.dataacc.exception.DataAccessException;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 
@@ -23,7 +24,7 @@ public class EventDAOImpl implements EventDAO {
     }
 
     @Override
-    public void addEvent(CalendarModel event) {
+    public void addEvent(CalendarModel event) throws DataAccessException {
         String sql = "INSERT INTO events (title, location, time, online, max_participants) VALUES (?, ?, ?, ?, ?)";
         logger.debug("Adding new event: {}", event);
 
@@ -41,16 +42,18 @@ public class EventDAOImpl implements EventDAO {
                 if (generatedKeys.next()) {
                     event.setId(generatedKeys.getLong(1));
                     logger.info("Event added with generated ID: {}", event.getId());
+
                 }
             }
 
         } catch (SQLException e) {
             logger.error("Error adding event: {}", event, e);
+            throw new DataAccessException("Error adding event: " + event, e);
         }
     }
 
     @Override
-    public Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException {
+    public Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException, DataAccessException {
         String sql = "SELECT * FROM events WHERE id = ?";
         logger.debug("Fetching event with ID: {}", id);
 
@@ -69,13 +72,13 @@ public class EventDAOImpl implements EventDAO {
             }
 
         } catch (SQLException e) {
-            logger.error("Error fetching event by ID: {}", id, e);
-            throw new EventNotFoundException("Error fetching event by ID" + e);
+            logger.error("Error fetching event by ID: {}", id);
+            throw new DataAccessException("Error fetching event by ID: " + id, e);
         }
     }
 
     @Override
-    public Optional<CalendarModel> getEventByTitle(String title) throws EventNotFoundException {
+    public Optional<CalendarModel> getEventByTitle(String title) throws EventNotFoundException, DataAccessException {
         String sql = "SELECT * FROM events WHERE title = ?";
         logger.debug("Fetching event with title: {}", title);
 
@@ -95,12 +98,12 @@ public class EventDAOImpl implements EventDAO {
 
         } catch (SQLException e) {
             logger.error("Error fetching event by title: {}", title, e);
-            throw new EventNotFoundException("Error fetching event by title" + e);
+            throw new DataAccessException("Error fetching event by title: " + title, e);
         }
     }
 
     @Override
-    public void deleteEventById(Long id) throws EventNotFoundException {
+    public void deleteEventById(Long id) throws EventNotFoundException, DataAccessException {
         String sql = "DELETE FROM events WHERE id = ?";
         logger.debug("Deleting event with ID: {}", id);
 
@@ -117,12 +120,12 @@ public class EventDAOImpl implements EventDAO {
 
         } catch (SQLException e) {
             logger.error("Error deleting event with ID: {}", id, e);
-            throw new EventNotFoundException("Error deleting event" + e);
+            throw new DataAccessException("Error deleting event with ID: " + id, e);
         }
     }
 
     @Override
-    public List<CalendarModel> getAllEvents() {
+    public List<CalendarModel> getAllEvents() throws DataAccessException {
         List<CalendarModel> events = new ArrayList<>();
         String sql = "SELECT * FROM events";
         logger.debug("Fetching all events from the database");
@@ -139,12 +142,13 @@ public class EventDAOImpl implements EventDAO {
 
         } catch (SQLException e) {
             logger.error("Error retrieving events from database", e);
+            throw new DataAccessException("Error retrieving events from database", e);
         }
         return events;
     }
 
     @Override
-    public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException {
+    public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException, DataAccessException {
         String sql = "UPDATE events SET title = ?,"
                 + " location = ?, time = ?, online = ?, max_participants = ? WHERE id = ?";
         logger.debug("Updating event with ID: {}", id);
@@ -168,7 +172,7 @@ public class EventDAOImpl implements EventDAO {
 
         } catch (SQLException e) {
             logger.error("Error updating event with ID: {}", id, e);
-            throw new EventNotFoundException("Error updating event" + e);
+            throw new DataAccessException("Error updating event with ID: " + id, e);
         }
     }
 

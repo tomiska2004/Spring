@@ -14,7 +14,7 @@ public class JDBC4DAOFactory extends DAOFactory {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:sqlserver://localhost:1433;databaseName=EventManagement;trustServerCertificate=true;");
         config.setUsername("SA");
-        config.setPassword("------");
+        config.setPassword("PingP@ng12");
         config.setMaximumPoolSize(10);
         dataSource = new HikariDataSource(config);
     }

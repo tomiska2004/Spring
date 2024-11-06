@@ -2,6 +2,7 @@
 package edu.bbte.idde.snim2308.service;
 
 import edu.bbte.idde.snim2308.dataacc.EventDAO;
+import edu.bbte.idde.snim2308.dataacc.exception.DataAccessException;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 
@@ -20,7 +21,7 @@ public class EventService implements EventServiceInterface {
     }
 
     @Override
-    public void addEvent(CalendarModel event) {
+    public void addEvent(CalendarModel event) throws DataAccessException {
         validateTitle(event.getTitle());
         validateLocation(event.getLocation());
         validateTime(event.getTime());
@@ -33,7 +34,7 @@ public class EventService implements EventServiceInterface {
     }
 
     @Override
-    public List<CalendarModel> getAllEvents() {
+    public List<CalendarModel> getAllEvents() throws DataAccessException {
         logger.debug("Fetching all events");
         List<CalendarModel> events = eventDAO.getAllEvents();
         logger.info("Fetched {} events", events.size());
@@ -41,7 +42,8 @@ public class EventService implements EventServiceInterface {
     }
 
     @Override
-    public void deleteEventById(Long id) throws EventNotFoundException, IllegalArgumentException {
+    public void deleteEventById(Long id) throws EventNotFoundException,
+            IllegalArgumentException, ServiceException {
         validateId(id);
         logger.debug("Attempting to delete event with ID: {}", id);
         try {
@@ -50,12 +52,14 @@ public class EventService implements EventServiceInterface {
         } catch (EventNotFoundException e) {
             logger.warn("Event with ID {} not found", id);
             throw e;
+        } catch (DataAccessException e) {
+            throw new ServiceException("Failed to update event with ID: " + id, e);
         }
     }
 
     @Override
     public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException,
-            IllegalArgumentException {
+            IllegalArgumentException, ServiceException {
         logger.debug("Attempting to update event with ID {}: {}", id, updatedEvent);
 
         try {
@@ -68,11 +72,15 @@ public class EventService implements EventServiceInterface {
         } catch (EventNotFoundException e) {
             logger.warn("Event with ID {} not found, cannot update.", id);
             throw e;
+        } catch (DataAccessException e) {
+            logger.warn("Data access problem. {}", id);
+            throw new ServiceException("Failed to update event with ID: " + id, e);
         }
     }
 
     @Override
-    public CalendarModel getEventByTitle(String title) throws EventNotFoundException, IllegalArgumentException {
+    public CalendarModel getEventByTitle(String title) throws EventNotFoundException,
+            IllegalArgumentException, DataAccessException {
         validateTitle(title);
         logger.debug("Searching for event with title: {}", title);
         CalendarModel event = eventDAO.getEventByTitle(title)

@@ -1,45 +1,31 @@
-//package edu.bbte.idde.snim2308.dataacc.factory;
-//
-//import edu.bbte.idde.snim2308.dataacc.EventDAO;
-//
-//import java.util.Locale;
-//
-//public abstract class DAOFactory {
-//    public abstract EventDAO createEventDAO();
-//
-//    public static DAOFactory getInstance(String type) {
-//        String lowerCaseType = type.toLowerCase(Locale.ENGLISH);
-//
-//        return switch (lowerCaseType) {
-//            case "jdbc" -> new JDBC4DAOFactory();
-//            case "inmemory" -> new InMemoryDAOFactory();
-//            default -> throw new IllegalArgumentException("Unsupported DAO type: " + type);
-//        };
-//    }
-//}
-
 package edu.bbte.idde.snim2308.dataacc.factory;
 
 import edu.bbte.idde.snim2308.dataacc.EventDAO;
 
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class DAOFactory {
-    private static final Map<String, DAOFactory> factories = new ConcurrentHashMap<>();
+    private static final class DAOFactoryHolder {
+        private static final DAOFactory INSTANCE = createFactory();
+    }
 
     public abstract EventDAO createEventDAO();
 
+    public static DAOFactory getInstance() {
+        return DAOFactoryHolder.INSTANCE;
+    }
 
-    public static DAOFactory getInstance(String type) {
-        String lowerCaseType = type.toLowerCase(Locale.ENGLISH);
-        return factories.computeIfAbsent(lowerCaseType, k -> {
-            return switch (k) {
+    private static DAOFactory createFactory() {
+        String daoType = System.getenv("DAO_TYPE");
+        if (daoType != null) {
+            daoType = daoType.toLowerCase(Locale.ENGLISH);
+            return switch (daoType) {
                 case "jdbc" -> new JDBC4DAOFactory();
-                case "inmemory" -> new InMemoryDAOFactory();
-                default -> throw new IllegalArgumentException("Unsupported DAO type: " + type);
+                case "inmemory" -> InMemoryDAOFactory.getInstance();
+                default -> throw new IllegalArgumentException("Unsupported DAO type: " + daoType);
             };
-        });
+        } else {
+            throw new IllegalStateException("DAO_TYPE environment variable not set");
+        }
     }
 }
