@@ -1,0 +1,76 @@
+plugins {
+    id 'java'
+    id 'war'
+}
+
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':snim2308-backend')
+    testImplementation platform('org.junit:junit-bom:5.9.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+
+    // Jakarta Servlet API (for Tomcat 10+)
+    implementation 'jakarta.servlet:jakarta.servlet-api:5.0.0'
+
+    // Jakarta JSP API (for Tomcat 10+)
+    //implementation 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:2.0.0'
+
+    // Jakarta JSTL API (for Tomcat 10+)
+    implementation 'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:2.0.0'
+
+
+    // Other dependencies
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.3'
+    implementation 'org.freemarker:freemarker:2.3.31'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
+    implementation 'com.microsoft.sqlserver:mssql-jdbc:12.2.0.jre11'
+
+}
+
+test {
+    useJUnitPlatform()
+}
+
+def deploymentName = 'war-static-example'
+
+// beolvassuk környezeti változóból, hogy hova van telepítve a Tomcat
+def tomcatHome = System.getenv('CATALINA_HOME')
+logger.quiet("Tomcat home detected as '${tomcatHome}'")
+
+// ezzel a taszkkal telepítjük ki a wart a Tomcatre
+task deploy(type: Copy, dependsOn: 'war') {
+
+    // futás előtt megnézzük, hogy a Tomcat home-ja helyesen be van-e állítva
+    doFirst {
+        if (!tomcatHome) {
+            throw new InvalidUserDataException("Tomcat home (CATALINA_HOME) not set")
+        }
+    }
+
+    // a "war" task kimenetét másoljuk
+    from war.archiveFile
+
+    // átnevezzük a war állományt a megfelelő contextRoot kialakításáért
+    rename war.archiveFileName.get(), "${deploymentName}.war"
+
+    // a másolás célpontja a Tomcat "webapps" almappája
+    into "${tomcatHome}/webapps"
+}
+
+// Tomcat kitelepítés törlése
+task undeploy(type: Delete) {
+
+    // futás előtt megnézzük, hogy a Tomcat home-ja helyesen be van-e állítva
+    doFirst {
+        if (!tomcatHome) {
+            throw new InvalidUserDataException("Tomcat home (CATALINA_HOME) not set")
+        }
+    }
+
+    // töröljük a kitelepített war file-t
+    delete "${tomcatHome}/webapps/${deploymentName}.war"
+}

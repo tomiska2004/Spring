@@ -1,0 +1,13 @@
+{
+  "daoType": "jdbc",
+  "jdbc": {
+    "jdbcUrl": "jdbc:sqlserver://localhost:1433;databaseName=EventManagement;trustServerCertificate=true;",
+    "username": "SA",
+    "password": "PingP@ng12",
+    "connectionPoolSize": 10,
+    "driver": "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+  },
+  "inMemory": {
+    "dataLimit": 100
+  }
+}
