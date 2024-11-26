@@ -88,10 +88,10 @@ public class EventServlet extends HttpServlet {
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.setContentType("application/json");
-        String idParam = req.getParameter("id").trim();
+        String idParam = req.getParameter("id");
 
         try {
-            if (idParam.isBlank()) {
+            if (idParam != null && idParam.isBlank()) {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event ID is required"));
                 return;
@@ -115,10 +115,10 @@ public class EventServlet extends HttpServlet {
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.setContentType("application/json");
-        String idParam = req.getParameter("id").trim();
+        String idParam = req.getParameter("id");
 
         try {
-            if (idParam.isBlank()) {
+            if (idParam != null && idParam.isBlank()) {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event ID is required"));
                 return;
