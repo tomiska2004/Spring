@@ -5,7 +5,6 @@
 <html>
 <head>
     <title>Events</title>
-    <link rel="stylesheet" href="../../webapp/style.css">
 </head>
 <body>
 <h1>Event List</h1>

@@ -2,12 +2,9 @@ package edu.bbte.idde.snim2308.servlet;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.bbte.idde.snim2308.dataacc.EventDAO;
 import edu.bbte.idde.snim2308.dataacc.exception.DataAccessException;
-import edu.bbte.idde.snim2308.dataacc.factory.DAOFactory;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
-import edu.bbte.idde.snim2308.service.EventService;
 import edu.bbte.idde.snim2308.service.EventServiceInterface;
 
 import jakarta.servlet.ServletException;
@@ -31,102 +28,124 @@ public class EventServlet extends HttpServlet {
 
     @Override
     public void init() {
-        DAOFactory daoFactory = DAOFactory.getInstance();
-        EventDAO eventDAO = daoFactory.createEventDAO();
-        eventService = new EventService(eventDAO);
+        // Fetch shared EventService instance from the ServletContext
+        eventService = (EventServiceInterface) getServletContext().getAttribute("eventService");
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String title = req.getParameter("title");
+        String idParam = req.getParameter("id");
         resp.setContentType("application/json");
 
         try {
-            if (title != null && !title.isBlank()) { // Use isBlank() to check for blank strings
-                CalendarModel event = eventService.getEventByTitle(title);
-                if (event != null) {
-                    resp.getWriter().write(objectMapper.writeValueAsString(event));
-                } else {
-                    resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-                    resp.getWriter().write("{\"error\":\"Event with title '" + title + "' not found\"}");
-                }
+            if (idParam != null && !idParam.isBlank()) {
+                Long id = Long.parseLong(idParam);
+
+                CalendarModel event = eventService.getEventById(id)
+                        .orElseThrow(() -> new EventNotFoundException("Event not found"));
+
+                objectMapper.writeValue(resp.getWriter(), event);
             } else {
                 List<CalendarModel> events = eventService.getAllEvents();
-                resp.getWriter().write(objectMapper.writeValueAsString(events));
+                objectMapper.writeValue(resp.getWriter(), events);
             }
+        } catch (NumberFormatException e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid event ID"));
         } catch (EventNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            resp.getWriter().write("{\"error\":\"Event not found\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage(e.getMessage()));
         } catch (DataAccessException e) {
             logger.log(Level.SEVERE, "Data access error: ", e);
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            resp.getWriter().write("{\"error\":\"Internal server error\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Internal server error"));
         }
     }
 
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        resp.setContentType("application/json");
+
         try {
             CalendarModel event = objectMapper.readValue(req.getInputStream(), CalendarModel.class);
             eventService.addEvent(event);
             resp.setStatus(HttpServletResponse.SC_CREATED);
-            resp.getWriter().write(objectMapper.writeValueAsString(event));
+            objectMapper.writeValue(resp.getWriter(), event);
         } catch (JsonProcessingException e) {
-            logger.log(Level.SEVERE, "Failed to parse JSON: ", e);
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid JSON format");
+            logger.log(Level.WARNING, "Failed to parse JSON: ", e);
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid JSON format"));
         } catch (DataAccessException e) {
             logger.log(Level.SEVERE, "Data access error: ", e);
-            resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Failed to access data");
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Failed to access data"));
         }
     }
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        resp.setContentType("application/json");
         String idParam = req.getParameter("id").trim();
 
-        if (idParam.isEmpty()) { // Handle missing ID parameter
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write("{\"error\":\"Event ID is required\"}");
-            return;
-        }
-
         try {
+            if (idParam.isBlank()) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event ID is required"));
+                return;
+            }
+
             Long id = Long.parseLong(idParam);
             eventService.deleteEventById(id);
-            resp.setStatus(HttpServletResponse.SC_OK);
-            resp.getWriter().write("{\"message\":\"Event deleted\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event deleted"));
         } catch (NumberFormatException e) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write("{\"error\":\"Invalid event ID\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid event ID"));
+        } catch (IllegalArgumentException e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage(e.getMessage()));
         } catch (EventNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            resp.getWriter().write("{\"error\":\"Event not found\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event not found"));
         }
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        resp.setContentType("application/json");
         String idParam = req.getParameter("id").trim();
-        if (idParam.isEmpty()) { // Handle missing ID parameter
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write("{\"error\":\"Event ID is required\"}");
-            return;
-        }
 
         try {
+            if (idParam.isBlank()) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event ID is required"));
+                return;
+            }
+
+
             Long id = Long.parseLong(idParam);
             CalendarModel updatedEvent = objectMapper.readValue(req.getReader(), CalendarModel.class);
             eventService.updateEvent(updatedEvent, id);
-            resp.setStatus(HttpServletResponse.SC_OK);
-            resp.getWriter().write(objectMapper.writeValueAsString(updatedEvent));
+            objectMapper.writeValue(resp.getWriter(), updatedEvent);
         } catch (NumberFormatException e) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write("{\"error\":\"Invalid event ID\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid event ID"));
+        } catch (IllegalArgumentException e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage(e.getMessage()));
         } catch (EventNotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            resp.getWriter().write("{\"error\":\"Event not found\"}");
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Event not found"));
+        } catch (JsonProcessingException e) {
+            logger.log(Level.WARNING, "Failed to parse JSON: ", e);
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid JSON format"));
+        } catch (IllegalStateException e) {
+            logger.log(Level.SEVERE, "Failed to parse JSON: ", e);
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid input"));
         }
     }
 }

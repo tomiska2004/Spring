@@ -10,14 +10,8 @@ repositories {
 
 dependencies {
     implementation project(':snim2308-backend')
-    testImplementation platform('org.junit:junit-bom:5.9.1')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-
     // Jakarta Servlet API (for Tomcat 10+)
-    implementation 'jakarta.servlet:jakarta.servlet-api:5.0.0'
-
-    // Jakarta JSP API (for Tomcat 10+)
-    //implementation 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:2.0.0'
+    implementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'
 
     // Jakarta JSTL API (for Tomcat 10+)
     implementation 'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:2.0.0'
@@ -25,17 +19,13 @@ dependencies {
 
     // Other dependencies
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.3'
-    implementation 'org.freemarker:freemarker:2.3.31'
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
     implementation 'com.microsoft.sqlserver:mssql-jdbc:12.2.0.jre11'
 
 }
 
-test {
-    useJUnitPlatform()
-}
 
-def deploymentName = 'war-static-example'
+def deploymentName = 'snim2308-web'
 
 // beolvassuk környezeti változóból, hogy hova van telepítve a Tomcat
 def tomcatHome = System.getenv('CATALINA_HOME')

@@ -5,6 +5,7 @@ import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EventServiceInterface {
     void addEvent(CalendarModel event) throws IllegalArgumentException, DataAccessException;
@@ -19,4 +20,6 @@ public interface EventServiceInterface {
 
     void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException,
             IllegalArgumentException, ServiceException;
+
+    Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException, DataAccessException;
 }

@@ -3,6 +3,7 @@ package edu.bbte.idde.snim2308.service;
 
 import edu.bbte.idde.snim2308.dataacc.EventDAO;
 import edu.bbte.idde.snim2308.dataacc.exception.DataAccessException;
+import edu.bbte.idde.snim2308.dataacc.factory.DAOFactory;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
 import edu.bbte.idde.snim2308.exception.EventNotFoundException;
 import org.slf4j.Logger;
@@ -10,10 +11,15 @@ import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public class EventService implements EventServiceInterface {
     private static final Logger logger = LoggerFactory.getLogger(EventService.class);
     private final EventDAO eventDAO;
+
+    public EventService() {
+        this.eventDAO = DAOFactory.getInstance().createEventDAO();
+    }
 
     public EventService(EventDAO eventDAO) {
         this.eventDAO = eventDAO;
@@ -75,6 +81,15 @@ public class EventService implements EventServiceInterface {
             logger.warn("Data access problem. {}", id);
             throw new ServiceException("Failed to update event with ID: " + id, e);
         }
+    }
+
+    @Override
+    public Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException, DataAccessException {
+        Optional<CalendarModel> event = eventDAO.getEventById(id);
+        if (event.isEmpty()) {
+            throw new EventNotFoundException("Event with ID " + id + " not found");
+        }
+        return event;
     }
 
     @Override

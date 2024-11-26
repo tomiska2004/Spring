@@ -1,10 +1,7 @@
 package edu.bbte.idde.snim2308.servlet;
 
-import edu.bbte.idde.snim2308.dataacc.EventDAO;
 import edu.bbte.idde.snim2308.dataacc.exception.DataAccessException;
-import edu.bbte.idde.snim2308.dataacc.factory.DAOFactory;
 import edu.bbte.idde.snim2308.dataacc.model.CalendarModel;
-import edu.bbte.idde.snim2308.service.EventService;
 import edu.bbte.idde.snim2308.service.EventServiceInterface;
 
 import jakarta.servlet.ServletException;
@@ -22,8 +19,7 @@ public class EventPageServlet extends HttpServlet {
 
     @Override
     public void init() {
-        EventDAO eventDAO = DAOFactory.getInstance().createEventDAO();
-        eventService = new EventService(eventDAO);
+        eventService = (EventServiceInterface) getServletContext().getAttribute("eventService");
     }
 
     @Override

@@ -1,6 +1,5 @@
 package edu.bbte.idde.snim2308.dataacc.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -11,8 +10,7 @@ public class CalendarModel extends BaseEntity {
     private String title;
     private String location;
     private LocalDateTime time;
-    @JsonProperty("isOnline")
-    private boolean isOnlinee;
+    private boolean online;
     private Integer maxParticipants;
 
     public CalendarModel() {
@@ -25,7 +23,7 @@ public class CalendarModel extends BaseEntity {
         this.title = title;
         this.location = location;
         this.time = time;
-        this.isOnlinee = isOnline;
+        this.online = isOnline;
         this.maxParticipants = maxParticipants;
     }
 
@@ -70,11 +68,11 @@ public class CalendarModel extends BaseEntity {
     }
 
     public boolean isOnline() {
-        return isOnlinee;
+        return online;
     }
 
-    public void setOnline(boolean online) {
-        isOnlinee = online;
+    public void setOnline(boolean onlinee) {
+        online = onlinee;
     }
 
     public Integer getMaxParticipants() {
@@ -92,7 +90,7 @@ public class CalendarModel extends BaseEntity {
                 + ", title='" + title + '\''
                 + ", location='" + location + '\''
                 + ", time=" + time
-                + ", isOnline=" + isOnlinee
+                + ", isOnline=" + online
                 + ", maxParticipants=" + maxParticipants
                 + '}';
     }
