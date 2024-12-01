@@ -1,1 +1,5 @@
 rootProject.name = 'snim2308-idde'
+include 'snim2308-backend'
+include 'snim2308-desktop'
+include 'snim2308-web'
+

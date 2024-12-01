@@ -1,0 +1,6 @@
+{
+  "daoType": "inmemory",
+  "inMemory": {
+    "dataLimit": 100
+  }
+}
