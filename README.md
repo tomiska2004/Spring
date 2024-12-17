@@ -19,3 +19,8 @@ put
 "isOnline": false,
 "maxParticipants": 20
 }
+
+gradle deploy
+/Users/nandorszocs/apache-tomcat-10.1.30/bin/catalina.sh run 
+
+./gradlew :snim2308-desktop:run 

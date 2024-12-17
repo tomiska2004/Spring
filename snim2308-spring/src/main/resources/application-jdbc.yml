@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url: jdbc:sqlserver://localhost:1433;databaseName=EventManagement;trustServerCertificate=true;
+    username: SA
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
