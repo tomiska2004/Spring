@@ -1,4 +1,4 @@
-ackage edu.bbte.idde.snim2308.dataacc;
+package edu.bbte.idde.snim2308.dataacc;
 
 import edu.bbte.idde.snim2308.model.CalendarModel;
 import org.springframework.data.jpa.repository.JpaRepository;
