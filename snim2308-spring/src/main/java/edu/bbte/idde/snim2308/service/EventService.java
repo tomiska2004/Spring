@@ -28,9 +28,12 @@ public class EventService implements EventServiceInterface {
         validateLocation(event.getLocation());
         validateTime(event.getTime());
         validateMaxParticipants(event.getMaxParticipants());
+        if (event.getUser() == null) {
+            throw new IllegalArgumentException("User must not be null");
+        }
 
         CalendarModel newEvent = new CalendarModel(event.getTitle(), event.getLocation(),
-                event.getTime(), event.isOnline(), event.getMaxParticipants());
+                event.getTime(), event.isOnline(), event.getMaxParticipants(), event.getUser());
         eventDAO.save(newEvent);
         return newEvent;
     }

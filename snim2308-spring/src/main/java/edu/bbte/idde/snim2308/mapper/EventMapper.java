@@ -1,31 +1,41 @@
 package edu.bbte.idde.snim2308.mapper;
 
-import edu.bbte.idde.snim2308.dto.EventDTO;
+import edu.bbte.idde.snim2308.dto.EventInputDTO;
+import edu.bbte.idde.snim2308.dto.EventOutputDTO;
 import edu.bbte.idde.snim2308.model.CalendarModel;
+import edu.bbte.idde.snim2308.model.User;
 import org.springframework.stereotype.Component;
 
 @Component
 public class EventMapper {
 
-    public CalendarModel toEntity(EventDTO dto) {
-        CalendarModel model = new CalendarModel();
-        model.setId(dto.getId());
-        model.setTitle(dto.getTitle());
-        model.setLocation(dto.getLocation());
-        model.setTime(dto.getTime());
-        model.setOnline(dto.getOnline());
-        model.setMaxParticipants(dto.getMaxParticipants());
-        return model;
+    public CalendarModel toEntity(EventInputDTO dto) {
+        CalendarModel event = new CalendarModel();
+        event.setTitle(dto.getTitle());
+        event.setLocation(dto.getLocation());
+        event.setTime(dto.getTime());
+        event.setOnline(dto.getOnline());
+        event.setMaxParticipants(dto.getMaxParticipants());
+
+        User user = new User();
+        user.setId(dto.getUser().getId());
+        user.setName(dto.getUser().getName());
+        user.setEmail(dto.getUser().getEmail());
+        event.setUser(user);
+
+        return event;
     }
 
-    public EventDTO toDTO(CalendarModel entity) {
-        EventDTO dto = new EventDTO();
-        dto.setId(entity.getId());
-        dto.setTitle(entity.getTitle());
-        dto.setLocation(entity.getLocation());
-        dto.setTime(entity.getTime());
-        dto.setOnline(entity.isOnline());
-        dto.setMaxParticipants(entity.getMaxParticipants());
+
+    public EventOutputDTO toOutputDTO(CalendarModel model) {
+        EventOutputDTO dto = new EventOutputDTO();
+        dto.setId(model.getId());
+        dto.setTitle(model.getTitle());
+        dto.setLocation(model.getLocation());
+        dto.setTime(model.getTime());
+        dto.setOnline(model.isOnline());
+        dto.setMaxParticipants(model.getMaxParticipants());
         return dto;
     }
 }
+
