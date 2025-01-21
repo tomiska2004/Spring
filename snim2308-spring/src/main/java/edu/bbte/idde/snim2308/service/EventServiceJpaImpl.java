@@ -97,5 +97,10 @@ public class EventServiceJpaImpl implements EventServiceInterface {
         }
     }
 
+    @Override
+    public List<CalendarModel> getEventsByUser(Long userId) {
+        return eventJpaRepository.findByUserId(userId);
+    }
+
 
 }

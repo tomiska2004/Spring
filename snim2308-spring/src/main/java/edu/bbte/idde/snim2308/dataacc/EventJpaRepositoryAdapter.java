@@ -42,4 +42,9 @@ public class EventJpaRepositoryAdapter implements EventDAO {
     public boolean existsById(Long id) {
         return eventJpaRepository.existsById(id);
     }
+
+    @Override
+    public List<CalendarModel> findByUserId(Long userId) {
+        return eventJpaRepository.findByUserId(userId);
+    }
 }

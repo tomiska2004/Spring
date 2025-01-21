@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -69,6 +70,14 @@ public class EventService implements EventServiceInterface {
             throw new EventNotFoundException("Event with ID " + id + " not found.");
         });
     }
+
+    @Override
+    public List<CalendarModel> getEventsByUser(Long userId) {
+        validateId(userId);
+        List<CalendarModel> events = eventDAO.findByUserId(userId);
+        return events != null ? events : Collections.emptyList();
+    }
+
 
     @Override
     public Optional<CalendarModel> getEventByTitle(String title) {

@@ -48,4 +48,20 @@ public class InMemoryEventDAO implements EventDAO {
     public boolean existsById(Long id) {
         return events.containsKey(id);
     }
+
+    @Override
+    public List<CalendarModel> findByUserId(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID must not be null");
+        }
+
+        List<CalendarModel> results = new ArrayList<>();
+        for (CalendarModel event : events.values()) {
+            if (event.getUser() != null && userId.equals(event.getUser().getId())) {
+                results.add(event);
+            }
+        }
+        return results;
+    }
+
 }
