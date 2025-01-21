@@ -1,19 +1,21 @@
 plugins {
-    id("org.springframework.boot") version "3.1.4"
-    id("io.spring.dependency-management") version "1.1.3"
+    id("org.springframework.boot") version "3.4.1"
+    id("io.spring.dependency-management") version "1.1.7"
     id 'java'
 
 }
 
 group = "edu.bbte.idde.snim2308"
 version = "1.0.0"
-apply from: rootProject.file('lint.gradle')
+
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation('org.springframework.boot:spring-boot-starter-web') {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+    }
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
@@ -25,4 +27,28 @@ dependencies {
     runtimeOnly("com.microsoft.sqlserver:mssql-jdbc:12.2.0.jre11")
     runtimeOnly 'com.h2database:h2'
 
+    implementation("com.puppycrawl.tools:checkstyle:10.12.4") {
+        exclude group: 'com.google.guava', module: 'guava'
+        exclude group: 'com.google.collections', module: 'google-collections'
+    }
+
+
+
+
+}
+configurations.configureEach {
+    resolutionStrategy {
+        force 'com.google.guava:guava:33.0.0-jre' // Use the latest stable version
+        force 'com.google.collections:google-collections:1.0' // Ensure only one version is used
+    }
+}
+////nem tudom miert akarja ezekey hasznalni de a check nem szereti
+configurations.configureEach {
+    exclude group: 'com.google.guava', module: 'guava'
+    exclude group: 'com.google.collections', module: 'google-collections'
+}
+//
+
+tasks.named('bootRun') {
+    mainClass.set('edu.bbte.idde.snim2308.CalendarApplication')
 }

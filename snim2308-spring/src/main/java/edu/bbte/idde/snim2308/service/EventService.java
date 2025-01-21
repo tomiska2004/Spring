@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,9 +29,12 @@ public class EventService implements EventServiceInterface {
         validateLocation(event.getLocation());
         validateTime(event.getTime());
         validateMaxParticipants(event.getMaxParticipants());
+        if (event.getUser() == null) {
+            throw new IllegalArgumentException("User must not be null");
+        }
 
         CalendarModel newEvent = new CalendarModel(event.getTitle(), event.getLocation(),
-                event.getTime(), event.isOnline(), event.getMaxParticipants());
+                event.getTime(), event.isOnline(), event.getMaxParticipants(), event.getUser());
         eventDAO.save(newEvent);
         return newEvent;
     }
@@ -66,6 +70,14 @@ public class EventService implements EventServiceInterface {
             throw new EventNotFoundException("Event with ID " + id + " not found.");
         });
     }
+
+    @Override
+    public List<CalendarModel> getEventsByUser(Long userId) {
+        validateId(userId);
+        List<CalendarModel> events = eventDAO.findByUserId(userId);
+        return events != null ? events : Collections.emptyList();
+    }
+
 
     @Override
     public Optional<CalendarModel> getEventByTitle(String title) {

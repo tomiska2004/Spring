@@ -40,23 +40,28 @@ public class JdbcEventDAO implements EventDAO {
     @Override
     public <S extends CalendarModel> S save(S entity) {
         if (entity.getId() == null) {
-            String sql = "INSERT INTO events (title, location, time, online, max_participants) VALUES (?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql,
-                    entity.getTitle(),
-                    entity.getLocation(),
-                    java.sql.Timestamp.valueOf(entity.getTime()),
-                    entity.isOnline(),
-                    entity.getMaxParticipants());
-            return entity;
-        } else {
-            String sql = "UPDATE events SET title = ?, location = ?, time = ?, online = ?,"
-                    + " max_participants = ? WHERE id = ?";
+            String sql =
+                    "INSERT INTO events (title, location, time, online,"
+                            +
+                            " max_participants, user_id) VALUES (?, ?, ?, ?, ?, ?)";
             jdbcTemplate.update(sql,
                     entity.getTitle(),
                     entity.getLocation(),
                     java.sql.Timestamp.valueOf(entity.getTime()),
                     entity.isOnline(),
                     entity.getMaxParticipants(),
+                    entity.getUser() != null ? entity.getUser().getId() : null);
+            return entity;
+        } else {
+            String sql = "UPDATE events SET title = ?, location = ?, time = ?, online = ?,"
+                    + " max_participants = ?, user_id = ? WHERE id = ?";
+            jdbcTemplate.update(sql,
+                    entity.getTitle(),
+                    entity.getLocation(),
+                    java.sql.Timestamp.valueOf(entity.getTime()),
+                    entity.isOnline(),
+                    entity.getMaxParticipants(),
+                    entity.getUser() != null ? entity.getUser().getId() : null,
                     entity.getId());
             return entity;
         }
@@ -94,4 +99,15 @@ public class JdbcEventDAO implements EventDAO {
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
         return count != null && count > 0;
     }
+
+    @Override
+    public List<CalendarModel> findByUserId(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID must not be null");
+        }
+
+        String sql = "SELECT * FROM events WHERE user_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{userId}, EVENT_ROW_MAPPER);
+    }
+
 }

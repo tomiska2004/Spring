@@ -24,6 +24,12 @@ public class CalendarModel {
     private boolean online;
     private Integer maxParticipants;
 
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+    @JoinColumn(name = "user_id", nullable = false)
+    //@JsonBackReference
+    private User user;
+
+
     public CalendarModel() {
     }
 
@@ -35,5 +41,15 @@ public class CalendarModel {
         this.maxParticipants = maxParticipants;
     }
 
-
+    public CalendarModel(String title, String location,
+                         LocalDateTime time, boolean online, Integer maxParticipants, User user) {
+        this.title = title;
+        this.location = location;
+        this.time = time;
+        this.online = online;
+        this.maxParticipants = maxParticipants;
+        this.user = user;
+    }
 }
+
+

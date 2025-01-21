@@ -20,4 +20,6 @@ public interface EventServiceInterface {
     CalendarModel updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException;
 
     Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException;
+
+    List<CalendarModel> getEventsByUser(Long userId);
 }
