@@ -1,8 +1,6 @@
 package edu.bbte.idde.snim2308.config;
 
-import edu.bbte.idde.snim2308.dataacc.EventDAO;
-import edu.bbte.idde.snim2308.dataacc.InMemoryEventDAO;
-import edu.bbte.idde.snim2308.dataacc.JdbcEventDAO;
+import edu.bbte.idde.snim2308.dataacc.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -21,8 +19,13 @@ public class DAOConfig {
 
     @Bean
     @Profile("jdbc")
-    public JdbcEventDAO jdbcEventDAO(JdbcTemplate jdbcTemplate) {
+    public EventDAO jdbcEventDAO(JdbcTemplate jdbcTemplate) {
         return new JdbcEventDAO(jdbcTemplate);
     }
-}
 
+    @Bean
+    @Profile("jpa")
+    public EventDAO jpaEventDAO(EventJpaRepository eventJpaRepository) {
+        return new EventJpaRepositoryAdapter(eventJpaRepository);
+    }
+}

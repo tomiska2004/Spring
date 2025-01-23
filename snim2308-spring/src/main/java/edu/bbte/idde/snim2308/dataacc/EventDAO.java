@@ -16,4 +16,6 @@ public interface EventDAO {
     void deleteById(Long id);
 
     boolean existsById(Long id);
+
+    List<CalendarModel> findByUserId(Long userId);
 }
