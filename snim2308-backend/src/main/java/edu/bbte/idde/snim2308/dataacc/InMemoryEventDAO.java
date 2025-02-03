@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 public class InMemoryEventDAO implements EventDAO {
 
@@ -19,6 +20,8 @@ public class InMemoryEventDAO implements EventDAO {
     @Override
     public void addEvent(CalendarModel event) throws DataAccessException {
         logger.debug("Adding new event: {}", event);
+        event.setLastUpdatedAt(LocalDateTime.now());
+        System.out.println(LocalDateTime.now());
         try {
             events.add(event);
             logger.info("Event added with ID: {}", event.getId());
@@ -106,6 +109,7 @@ public class InMemoryEventDAO implements EventDAO {
         logger.debug("Updating event with ID: {}", id);
         try {
             deleteEventById(id);
+            updatedEvent.setLastUpdatedAt(LocalDateTime.now());
             addEvent(updatedEvent);
             logger.info("Event with ID: {} successfully updated", id);
         } catch (DataAccessException e) {

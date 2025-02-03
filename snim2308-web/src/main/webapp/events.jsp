@@ -17,6 +17,7 @@
         <th>Date</th>
         <th>Online</th>
         <th>MaxParticipants</th>
+        <th>lastUpdatedAt</th>
     </tr>
     </thead>
     <tbody>
@@ -31,6 +32,7 @@
         <td><%= event.getTime() %></td>
         <td><%= event.isOnline() %></td>
         <td><%= event.getMaxParticipants() %></td>
+        <td><%= event.getLastUpdatedAt() %></td>
 
     </tr>
     <%

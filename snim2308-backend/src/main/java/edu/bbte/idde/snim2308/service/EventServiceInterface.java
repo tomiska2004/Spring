@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface EventServiceInterface {
-    void addEvent(CalendarModel event) throws IllegalArgumentException, DataAccessException;
+    void addEvent(CalendarModel event) throws IllegalArgumentException, DataAccessException, EventNotFoundException;
 
     void deleteEventById(Long id) throws EventNotFoundException,
             IllegalArgumentException, ServiceException;
