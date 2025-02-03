@@ -31,7 +31,7 @@ public class EventDAOImpl implements EventDAO {
             throw new EventNotFoundException("nem szabad");
         }
         event.setLastUpdatedAt(LocalDateTime.now());
-        logger.debug("Adding new event: {}",LocalDateTime.now() );
+        logger.debug("Adding new event: {}",Timestamp.valueOf(event.getLastUpdatedAt()) );
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) { //emiatt lett 10002
 
