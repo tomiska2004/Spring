@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface EventDAO {
 
-    void addEvent(CalendarModel event) throws DataAccessException;
+    void addEvent(CalendarModel event) throws DataAccessException, EventNotFoundException;
 
     Optional<CalendarModel> getEventById(Long id) throws EventNotFoundException, DataAccessException;
 

@@ -12,9 +12,29 @@ public class CalendarModel extends BaseEntity {
     private LocalDateTime time;
     private boolean online;
     private Integer maxParticipants;
+    private LocalDateTime lastUpdatedAt;
+
+    public LocalDateTime getLastUpdatedAt() {
+        return lastUpdatedAt;
+    }
+
+    public void setLastUpdatedAt(LocalDateTime lastUpdatedAt) {
+        this.lastUpdatedAt = lastUpdatedAt;
+    }
 
     public CalendarModel() {
         super();
+    }
+
+    public CalendarModel(Long id, String title, String location, LocalDateTime time,
+                         boolean online, Integer maxParticipants, LocalDateTime lastUpdatedAt) {
+        this.id = id;
+        this.title = title;
+        this.location = location;
+        this.time = time;
+        this.online = online;
+        this.maxParticipants = maxParticipants;
+        this.lastUpdatedAt = lastUpdatedAt;
     }
 
     public CalendarModel(String title, String location, LocalDateTime time, boolean isOnline, Integer maxParticipants) {

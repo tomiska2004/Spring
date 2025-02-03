@@ -93,6 +93,8 @@ public class EventUI {
                 logger.error("Error adding event", e);
             } catch (DataAccessException e) {
                 throw new UIException("Failed to add event", e);
+            } catch (EventNotFoundException e) {
+                throw new RuntimeException(e);
             }
 
             JOptionPane.showMessageDialog(frame, "Esemény hozzáadva!");

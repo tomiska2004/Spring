@@ -26,7 +26,7 @@ public class EventService implements EventServiceInterface {
     }
 
     @Override
-    public void addEvent(CalendarModel event) throws DataAccessException {
+    public void addEvent(CalendarModel event) throws DataAccessException, EventNotFoundException {
         validateTitle(event.getTitle());
         validateLocation(event.getLocation());
         validateTime(event.getTime());

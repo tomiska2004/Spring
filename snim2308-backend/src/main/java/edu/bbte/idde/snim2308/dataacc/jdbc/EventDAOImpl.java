@@ -13,7 +13,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
+import java.time.LocalDateTime;
 public class EventDAOImpl implements EventDAO {
     private final DataSource dataSource;
     private static final Logger logger = LoggerFactory.getLogger(EventDAOImpl.class);
@@ -23,10 +23,15 @@ public class EventDAOImpl implements EventDAO {
     }
 
     @Override
-    public void addEvent(CalendarModel event) throws DataAccessException {
-        String sql = "INSERT INTO events (title, location, time, online, max_participants) VALUES (?, ?, ?, ?, ?)";
+    public void addEvent(CalendarModel event) throws DataAccessException, EventNotFoundException {
+        String sql = "INSERT INTO events (title, location, time, online, max_participants, lastUpdatedAt) VALUES (?, ?, ?, ?, ?, ?)";
         logger.debug("Adding new event: {}", event);
 
+        if(event.getLastUpdatedAt()!=null){
+            throw new EventNotFoundException("nem szabad");
+        }
+        event.setLastUpdatedAt(LocalDateTime.now());
+        logger.debug("Adding new event: {}",Timestamp.valueOf(event.getLastUpdatedAt()) );
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) { //emiatt lett 10002
 
@@ -35,6 +40,7 @@ public class EventDAOImpl implements EventDAO {
             stmt.setTimestamp(3, Timestamp.valueOf(event.getTime()));
             stmt.setBoolean(4, event.isOnline());
             stmt.setInt(5, event.getMaxParticipants());
+            stmt.setTimestamp(6,Timestamp.valueOf(event.getLastUpdatedAt()));
             stmt.executeUpdate();
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
@@ -149,8 +155,12 @@ public class EventDAOImpl implements EventDAO {
     @Override
     public void updateEvent(CalendarModel updatedEvent, Long id) throws EventNotFoundException, DataAccessException {
         String sql = "UPDATE events SET title = ?,"
-                + " location = ?, time = ?, online = ?, max_participants = ? WHERE id = ?";
+                + " location = ?, time = ?, online = ?, max_participants = ?, lastUpdatedAt = ? WHERE id = ?";
         logger.debug("Updating event with ID: {}", id);
+        if(updatedEvent.getLastUpdatedAt()!=null){
+            throw new EventNotFoundException("nem szabad");
+        }
+        updatedEvent.setLastUpdatedAt(LocalDateTime.now());
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -160,7 +170,8 @@ public class EventDAOImpl implements EventDAO {
             stmt.setTimestamp(3, Timestamp.valueOf(updatedEvent.getTime()));
             stmt.setBoolean(4, updatedEvent.isOnline());
             stmt.setInt(5, updatedEvent.getMaxParticipants());
-            stmt.setLong(6, id);
+            stmt.setTimestamp(6,Timestamp.valueOf(updatedEvent.getLastUpdatedAt()));
+            stmt.setLong(7, id);
 
             int affectedRows = stmt.executeUpdate();
             if (affectedRows == 0) {

@@ -78,7 +78,7 @@ public class EventServlet extends HttpServlet {
             logger.log(Level.WARNING, "Failed to parse JSON: ", e);
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Invalid JSON format"));
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | EventNotFoundException e) {
             logger.log(Level.SEVERE, "Data access error: ", e);
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             objectMapper.writeValue(resp.getWriter(), new ErrorMessage("Failed to access data"));
